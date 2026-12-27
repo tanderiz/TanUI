@@ -8,7 +8,7 @@ h2{border-bottom:4px solid var(--ac);padding-bottom:4px;margin-top:32px}
 @media(min-width:650px){.grid{grid-template-columns:1fr 1fr 1fr}}
 figure{margin:0;padding:10px;background:var(--card);border-radius:10px;text-align:center;display:flex;flex-direction:column;gap:8px;border:3px solid transparent}
 img{width:100%;max-width:170px;min-height:90px}code{font-size:15px;font-weight:600}em{font-style:normal;color:var(--ac)}label{font-size:13px;margin-top:auto}
-figure:has(:checked){border-color:var(--ok)}body.hide code{filter:blur(6px)}body.hide figure:hover code,body.hide figure:active code{filter:none}
+figure:has(:checked){border-color:var(--ok)}body.hide code{filter:blur(6px)}body.hide figure:hover code,body.hide figure:active code{filter:none}body.hide .prep code{filter:none}
 [hidden]{display:none!important}body.sx .s{color:#c45500}body.sl .h{color:#007a45}@media(prefers-color-scheme:dark){body.sx .s{color:#ffa53d}body.sl .h{color:#55e08c}}[aria-pressed=true]{outline:3px solid var(--ac)}dialog{max-width:340px;width:90%;background:var(--card);color:var(--tx);border-radius:12px;text-align:center}canvas{max-width:100%}mark{background:var(--ac);color:var(--card);padding:0 4px}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap"><style>
 :root{--bg:#eef1f7;--line:#d5dbe7}
 @media(prefers-color-scheme:dark){:root{--bg:#10131b;--line:#323a4b}}
@@ -3069,3 +3069,51 @@ s.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation(
 </script>
 <style>#tcfg #tonoc{position:sticky;bottom:-20px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px -24px -20px;padding:12px 24px;background:var(--card);border-top:1px solid var(--line)}#tonoc span{flex:1 0 auto;font-weight:600;font-size:13px}#tcfg #tonoc input{width:44px;height:32px;padding:2px}#tonoc button{width:auto;min-height:32px;padding:6px 10px}#tonoc button.tc{width:32px;height:32px;padding:0;border-radius:50%}#tonoc [aria-pressed=true]{outline:2px solid var(--tx);outline-offset:2px}
 @media(max-width:600px){#tcfg #tonoc{bottom:-12px;margin:12px -12px -12px;padding:10px 12px}#tonoc span{flex-basis:100%}}</style>
+<style id="porfila">
+#cols{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+#cols span{font-size:13px;color:var(--mut);margin-right:4px}
+#cols button{min-width:44px;min-height:40px;padding:6px 10px}
+body.tm #cols,body.home #cols{display:none!important}
+html[data-cols] section[id^=g]:has(>.pair){display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gap,12px);align-content:start}
+html[data-cols] section[id^=g]:has(>.pair)>*{grid-column:1/-1}
+html[data-cols] section[id^=g]>.pair{grid-column:span 2;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap,12px)}
+html[data-cols="1"] section[id^=g]>.pair{grid-column:span 1;grid-template-columns:minmax(0,1fr)}
+html[data-cols="3"] section[id^=g]>.pair{display:contents}
+html[data-cols="3"] section[id^=g]>.pair>figure{grid-column:auto;margin-bottom:var(--gap,12px)}
+html[data-cols] .grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap,12px)}
+html[data-cols] :is(.pair,.grid)>figure{min-width:0}
+html[data-cols] figure code{overflow-wrap:anywhere}
+html[data-cols="1"] figure>a img,html[data-cols="1"] figure>a svg{max-width:220px;margin-inline:auto}
+html[data-cols="6"] body:not(.tm):not(.home){max-width:1300px}
+html[data-cols="6"]{--gap:8px}
+html[data-cols="6"] :is(.pair,.grid)>figure{padding:12px 8px}
+html[data-cols="6"] figure :is(code,.ndc){font-size:13px}
+@media(max-width:600px){
+#cols{justify-content:center}
+html[data-cols="2"],html[data-cols="3"]{--gap:6px}
+html[data-cols="2"] :is(.pair,.grid)>figure{padding:12px 6px}
+html[data-cols="2"] figure :is(code,.ndc){font-size:13px}
+html[data-cols="3"] :is(.pair,.grid)>figure{padding:8px 3px;gap:6px}
+html[data-cols="3"] figure>code{font-size:11px;line-height:1.5}
+html[data-cols="3"] figure>b{font-size:12px!important}
+html[data-cols="3"] figure :is(.prep,.ndc){display:none}
+html[data-cols="3"] figure img,html[data-cols="3"] figure svg{min-height:0;height:auto}
+}
+</style>
+<script>
+(()=>{const first=document.getElementById('g1');if(!first)return;
+const mq=matchMedia('(max-width:600px)'),h=document.documentElement,bar=document.createElement('div');
+bar.id='cols';bar.setAttribute('role','group');bar.setAttribute('aria-label','Cases per row');
+first.before(bar);
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let mem={};
+function draw(){
+const phone=mq.matches,key='ct-cols-'+(phone?'phone':'pc'),opts=phone?['auto','1','3']:['auto','3','4','6'];
+let v=mem[key]||read(key)||'auto';if(!opts.includes(v))v='auto';
+if(v=='auto'){delete h.dataset.cols;h.style.removeProperty('--cols')}else{h.dataset.cols=v;h.style.setProperty('--cols',v)}
+bar.innerHTML='<span>Per row</span>';
+opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o=='auto'?'Auto':o;b.setAttribute('aria-pressed',o==v);
+b.onclick=()=>{mem[key]=o;try{localStorage.setItem(key,o)}catch(e){}draw()};bar.append(b)});
+}
+mq.addEventListener('change',draw);draw()})();
+</script>
